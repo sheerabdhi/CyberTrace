@@ -2,7 +2,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
+from sqlalchemy import or_, func
+from pydantic import BaseModel
+from typing import Literal
 import jwt
 
 from app.database.database import get_db
@@ -20,6 +22,16 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 security = HTTPBearer()
 
 
+# Request models
+class UserRoleUpdate(BaseModel):
+    role: Literal["ADMIN", "INVESTIGATOR"]
+
+
+class UserStatusUpdate(BaseModel):
+    is_active: bool
+
+
+# Get currently authenticated user
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db)
@@ -53,6 +65,7 @@ def get_current_user(
         )
 
 
+# Register investigator
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register_user(
     user_data: UserRegister,
@@ -97,6 +110,7 @@ def register_user(
     }
 
 
+# Login
 @router.post("/login", response_model=TokenResponse)
 def login_user(
     login_data: UserLogin,
@@ -131,6 +145,7 @@ def login_user(
     }
 
 
+# Current user profile
 @router.get("/me")
 def get_my_profile(
     current_user: User = Depends(get_current_user)
@@ -159,3 +174,105 @@ def require_role(required_role: str):
         return current_user
 
     return role_checker
+
+
+# ADMIN-ONLY: View all users
+@router.get("/admin/users")
+def get_all_users(
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_role("ADMIN"))
+):
+    users = db.query(User).all()
+
+    return [
+        {
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "role": user.role,
+            "is_active": user.is_active
+        }
+        for user in users
+    ]
+
+
+# ADMIN-ONLY: Change user role
+@router.put("/admin/users/{user_id}/role")
+def update_user_role(
+    user_id: int,
+    role_data: UserRoleUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_role("ADMIN"))
+):
+    user = db.query(User).filter(User.id == user_id).first()
+
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    if user.role == "ADMIN" and role_data.role != "ADMIN" and user.is_active:
+        active_admins = db.query(User).filter(
+            User.role == "ADMIN",
+            User.is_active == True
+        ).count()
+
+        if active_admins <= 1:
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot demote the last active administrator"
+            )
+
+    user.role = role_data.role
+    db.commit()
+
+    return {
+        "message": "User role updated successfully",
+        "username": user.username,
+        "role": user.role
+    }
+
+
+# ADMIN-ONLY: Enable or disable user
+@router.patch("/admin/users/{user_id}/status")
+def update_user_status(
+    user_id: int,
+    status_data: UserStatusUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_role("ADMIN"))
+):
+    user = db.query(User).filter(User.id == user_id).first()
+
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    if user.id == admin.id and not status_data.is_active:
+        raise HTTPException(
+            status_code=400,
+            detail="You cannot disable your own account"
+        )
+
+    if user.role == "ADMIN" and user.is_active and not status_data.is_active:
+        active_admins = db.query(User).filter(
+            User.role == "ADMIN",
+            User.is_active == True
+        ).count()
+
+        if active_admins <= 1:
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot disable the last active administrator"
+            )
+
+    user.is_active = status_data.is_active
+    db.commit()
+
+    return {
+        "message": "User status updated successfully",
+        "username": user.username,
+        "is_active": user.is_active
+    }

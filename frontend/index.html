@@ -161,6 +161,35 @@ small {
     color: #ef4444 !important;
 }
 
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #334155;
+    font-size: 13px;
+}
+
+.admin-table th {
+    color: #38bdf8;
+    background: #0b1220;
+}
+
+.active-status {
+    color: #22c55e;
+    font-weight: bold;
+}
+
+.disabled-status {
+    color: #ef4444;
+    font-weight: bold;
+}
+
 footer {
     text-align: center;
     padding: 25px;
@@ -185,18 +214,23 @@ footer {
 <header>
     <h1>🛡 CyberTrace</h1>
     <p>Unified Digital Forensics and Cybercrime Investigation Toolkit</p>
-    <button id="logoutButton" class="secondary"
-        onclick="logout()" style="display:none;">
-    Logout
-</button>
-</header>
 
+    <button id="logoutButton"
+        class="secondary"
+        onclick="logout()"
+        style="display:none;">
+        Logout
+    </button>
 </header>
 
 <!-- LOGIN SCREEN -->
+
 <div class="container" id="loginPanel">
+
     <div class="panel">
+
         <h2>CyberTrace Login</h2>
+
         <p class="panel-description">
             Sign in to access the Digital Forensics Investigation Toolkit.
         </p>
@@ -212,10 +246,14 @@ footer {
         <div class="result" id="loginResult">
             Please log in to continue.
         </div>
+
     </div>
+
 </div>
 
+
 <!-- MAIN DASHBOARD -->
+
 <div class="container" id="dashboardContent" style="display:none;">
 
     <!-- DASHBOARD STATISTICS -->
@@ -240,6 +278,46 @@ footer {
         <div class="card">
             <h3>System Status</h3>
             <p id="systemStatus">Checking</p>
+        </div>
+
+    </div>
+
+
+    <!-- ADMIN PANEL -->
+
+    <div class="panel" id="adminPanel" style="display:none;">
+
+        <h2>⚙️ Administrator Control Panel</h2>
+
+        <p class="panel-description">
+            Manage registered users, roles and account access.
+        </p>
+
+        <button onclick="loadUsers()">Refresh User List</button>
+
+        <div class="result" id="adminResult">
+            Administrator user management.
+        </div>
+
+        <div style="overflow-x:auto; margin-top:15px;">
+
+            <table class="admin-table" id="usersTable" style="display:none;">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="usersTableBody"></tbody>
+
+            </table>
+
         </div>
 
     </div>
@@ -272,28 +350,25 @@ footer {
         <div class="grid">
 
             <div>
+
                 <label>Upload Evidence File</label>
                 <input type="file" id="evidenceFile">
 
                 <label>Description</label>
-                <input
-                    type="text"
-                    id="description"
-                    placeholder="Evidence description"
-                >
+                <input type="text" id="description"
+                    placeholder="Evidence description">
 
                 <button onclick="uploadEvidence()">
                     Upload Evidence
                 </button>
+
             </div>
 
             <div>
+
                 <label>Evidence ID</label>
-                <input
-                    type="number"
-                    id="evidenceId"
-                    placeholder="Enter evidence ID"
-                >
+                <input type="number" id="evidenceId"
+                    placeholder="Enter evidence ID">
 
                 <button onclick="verifyEvidence()">
                     Verify SHA-256 Integrity
@@ -302,6 +377,7 @@ footer {
                 <button class="secondary" onclick="loadEvidence()">
                     View Case Evidence
                 </button>
+
             </div>
 
         </div>
@@ -313,7 +389,7 @@ footer {
     </div>
 
 
-    <!-- EMAIL FORENSICS - SEPARATE SECTION -->
+    <!-- EMAIL FORENSICS -->
 
     <div class="panel email-panel">
 
@@ -326,12 +402,9 @@ footer {
 
         <label>Email Evidence ID (.eml file)</label>
 
-        <input
-            type="number"
-            id="emailForensicsId"
-            placeholder="Enter email evidence ID (e.g. 7)"
-            value="7"
-        >
+        <input type="number" id="emailForensicsId"
+            placeholder="Enter email evidence ID"
+            value="7">
 
         <button onclick="analyzeEmailForensics()">
             Analyze Email
@@ -354,63 +427,33 @@ footer {
 
             <div>
                 <label>Suspicious URL</label>
-
-                <input
-                    id="urlInput"
-                    placeholder="https://example.com/login"
-                >
-
+                <input id="urlInput"
+                    placeholder="https://example.com/login">
                 <button onclick="analyzeURL()">Analyze URL</button>
             </div>
 
             <div>
                 <label>IP Address</label>
-
-                <input
-                    id="ipInput"
-                    placeholder="8.8.8.8"
-                >
-
+                <input id="ipInput" placeholder="8.8.8.8">
                 <button onclick="analyzeIP()">Investigate IP</button>
             </div>
 
             <div>
                 <label>Domain Name</label>
-
-                <input
-                    id="domainInput"
-                    placeholder="example.com"
-                >
-
+                <input id="domainInput" placeholder="example.com">
                 <button onclick="analyzeDomain()">Investigate Domain</button>
             </div>
 
             <div>
                 <label>File Analysis Evidence ID</label>
-
-                <input
-                    id="fileId"
-                    type="number"
-                    placeholder="Evidence ID"
-                >
-
-                <button onclick="analyzeFile()">
-                    Analyze File Signature
-                </button>
+                <input id="fileId" type="number" placeholder="Evidence ID">
+                <button onclick="analyzeFile()">Analyze File Signature</button>
             </div>
 
             <div>
                 <label>Metadata Evidence ID</label>
-
-                <input
-                    id="metadataId"
-                    type="number"
-                    placeholder="Evidence ID"
-                >
-
-                <button onclick="analyzeMetadata()">
-                    Analyze Metadata
-                </button>
+                <input id="metadataId" type="number" placeholder="Evidence ID">
+                <button onclick="analyzeMetadata()">Analyze Metadata</button>
             </div>
 
         </div>
@@ -422,37 +465,32 @@ footer {
     </div>
 
 
- 
-<!-- EVIDENCE CORRELATION -->
+    <!-- EVIDENCE CORRELATION -->
 
-<div class="panel">
+    <div class="panel">
 
-    <h2>🔗 Evidence Correlation Engine</h2>
+        <h2>🔗 Evidence Correlation Engine</h2>
 
-    <p class="panel-description">
-        Analyze actual stored evidence and discover
-        relationships between emails, URLs, domains and IP addresses.
-    </p>
+        <p class="panel-description">
+            Analyze stored evidence and discover relationships between
+            emails, URLs, domains and IP addresses.
+        </p>
 
-    <label for="correlationCaseId">Investigation Case ID</label>
+        <label>Investigation Case ID</label>
 
-    <input
-        type="number"
-        id="correlationCaseId"
-        value="1"
-        min="1"
-        placeholder="Enter Case ID"
-    >
+        <input type="number" id="correlationCaseId"
+            value="1" min="1">
 
-    <button onclick="runCorrelation()">
-        Analyze Case Evidence
-    </button>
+        <button onclick="runCorrelation()">
+            Analyze Case Evidence
+        </button>
 
-    <div class="result" id="correlationResult">
-        Case correlation results will appear here.
+        <div class="result" id="correlationResult">
+            Case correlation results will appear here.
+        </div>
+
     </div>
 
-</div>
 
     <!-- CHAIN OF CUSTODY -->
 
@@ -462,12 +500,9 @@ footer {
 
         <label>Evidence ID</label>
 
-        <input
-            type="number"
-            id="custodyEvidenceId"
+        <input type="number" id="custodyEvidenceId"
             placeholder="Enter evidence ID"
-            value="1"
-        >
+            value="1">
 
         <button onclick="loadCustody()">
             View Custody History
@@ -486,9 +521,7 @@ footer {
 
         <h2>🕒 Investigation Timeline</h2>
 
-        <button onclick="loadTimeline()">
-            Load Timeline
-        </button>
+        <button onclick="loadTimeline()">Load Timeline</button>
 
         <div class="result" id="timelineResult">
             Timeline events will appear here.
@@ -504,8 +537,8 @@ footer {
         <h2>📄 Investigation Report</h2>
 
         <p class="panel-description">
-            Generate a PDF containing case details,
-            evidence hashes and recorded Chain of Custody activities.
+            Generate a PDF containing case details, evidence hashes
+            and recorded Chain of Custody activities.
         </p>
 
         <button onclick="downloadReport()">
@@ -550,6 +583,27 @@ function showResult(id, data) {
 }
 
 
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, function(character) {
+
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[character];
+
+    });
+
+}
+
+
+// API REQUEST WITH JWT AUTHENTICATION
+
 async function apiRequest(path, options = {}) {
 
     const headers = new Headers(options.headers || {});
@@ -566,11 +620,17 @@ async function apiRequest(path, options = {}) {
     });
 
     if (!response.ok) {
+
         const message = await response.text();
-        throw new Error("HTTP " + response.status + ": " + message);
+
+        throw new Error(
+            "HTTP " + response.status + ": " + message
+        );
+
     }
 
     return response;
+
 }
 
 
@@ -622,11 +682,14 @@ async function uploadEvidence() {
 
     try {
 
-        const file =
-            document.getElementById("evidenceFile").files[0];
+        const file = document.getElementById("evidenceFile").files[0];
 
         if (!file) {
             throw new Error("Please select a file.");
+        }
+
+        if (!currentCase()) {
+            throw new Error("Enter a case ID.");
         }
 
         const form = new FormData();
@@ -653,9 +716,7 @@ async function uploadEvidence() {
         showResult("evidenceResult", data);
 
         if (data.id) {
-
             document.getElementById("evidenceId").value = data.id;
-
         }
 
         await loadEvidence();
@@ -675,8 +736,7 @@ async function verifyEvidence() {
 
     try {
 
-        const id =
-            document.getElementById("evidenceId").value.trim();
+        const id = document.getElementById("evidenceId").value.trim();
 
         if (!id) {
             throw new Error("Enter an evidence ID.");
@@ -731,8 +791,7 @@ async function analyzeEmailForensics() {
 
     try {
 
-        const id =
-            document.getElementById("emailForensicsId").value.trim();
+        const id = document.getElementById("emailForensicsId").value.trim();
 
         if (!id) {
             throw new Error("Enter an email evidence ID.");
@@ -745,9 +804,7 @@ async function analyzeEmailForensics() {
 
         const response = await apiRequest(
             "/email-forensics/analyze/" + encodeURIComponent(id),
-            {
-                method: "POST"
-            }
+            { method: "POST" }
         );
 
         const data = await response.json();
@@ -875,9 +932,7 @@ async function runEvidenceAnalysis(path, id, method) {
 
         const response = await apiRequest(
             path + encodeURIComponent(id),
-            {
-                method: method
-            }
+            { method: method }
         );
 
         const data = await response.json();
@@ -893,20 +948,6 @@ async function runEvidenceAnalysis(path, id, method) {
 }
 
 
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function(character) {
-        const entities = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        };
-
-        return entities[character];
-    });
-}
-
 // EVIDENCE CORRELATION
 
 async function runCorrelation() {
@@ -914,25 +955,28 @@ async function runCorrelation() {
     const caseId = document.getElementById("correlationCaseId").value;
 
     if (!caseId || Number(caseId) <= 0) {
-        showResult("correlationResult", "Please enter a valid Case ID.");
+
+        showResult(
+            "correlationResult",
+            "Please enter a valid Case ID."
+        );
+
         return;
+
     }
 
     const resultBox = document.getElementById("correlationResult");
-    resultBox.innerHTML = "Analyzing actual case evidence...";
+
+    resultBox.textContent = "Analyzing actual case evidence...";
 
     try {
 
         const response = await apiRequest(
-            `/correlation/analyze-case/${caseId}`,
+            "/correlation/analyze-case/" + encodeURIComponent(caseId),
             { method: "POST" }
         );
 
         const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.detail || "Case correlation failed.");
-        }
 
         const risk = data.risk_summary || {};
         const level = risk.overall_risk_level || "UNKNOWN";
@@ -947,6 +991,7 @@ async function runCorrelation() {
         let recommendations = [];
 
         // EMAIL FINDINGS
+
         (data.email_analyses || []).forEach(email => {
 
             const result = email.result || {};
@@ -957,7 +1002,10 @@ async function runCorrelation() {
                 <p><strong>Sender:</strong> ${escapeHTML(result.sender || "Unknown")}</p>
                 <p><strong>Reply-To:</strong> ${escapeHTML(result.reply_to || "Not available")}</p>
                 <p><strong>Subject:</strong> ${escapeHTML(result.subject || "No subject")}</p>
-                <p><strong>Email Risk:</strong> ${escapeHTML(analysis.risk_level || "UNKNOWN")} (${analysis.risk_score ?? "N/A"}/100)</p>
+                <p><strong>Email Risk:</strong>
+                ${escapeHTML(analysis.risk_level || "UNKNOWN")}
+                (${analysis.risk_score ?? "N/A"}/100)</p>
+
                 <ul>
                     ${(analysis.findings || []).map(item =>
                         `<li>${escapeHTML(item)}</li>`
@@ -966,17 +1014,23 @@ async function runCorrelation() {
             `;
 
             if (analysis.findings?.length) {
-                recommendations.push("Investigate the email sender and Reply-To mismatch and preserve the original email.");
+                recommendations.push(
+                    "Investigate the email sender and Reply-To mismatch and preserve the original email."
+                );
             }
+
         });
 
+
         // URL FINDINGS
+
         (data.url_analyses || []).forEach(url => {
 
             findingsHTML += `
                 <h4>URL Analysis</h4>
                 <p><strong>URL:</strong> ${escapeHTML(url.url || "")}</p>
                 <p><strong>Risk:</strong> ${escapeHTML(url.risk_level || "UNKNOWN")}</p>
+
                 <ul>
                     ${(url.findings || []).map(item =>
                         `<li>${escapeHTML(item)}</li>`
@@ -985,18 +1039,25 @@ async function runCorrelation() {
             `;
 
             if (url.findings?.length) {
-                recommendations.push("Review the URL indicators in a controlled environment. Do not open suspicious links directly.");
+                recommendations.push(
+                    "Review the URL indicators in a controlled environment. Do not open suspicious links directly."
+                );
             }
+
         });
 
+
         // DOMAIN FINDINGS
+
         (data.domain_analyses || []).forEach(domain => {
 
             findingsHTML += `
                 <h4>Domain Analysis</h4>
                 <p><strong>Domain:</strong> ${escapeHTML(domain.domain || "")}</p>
                 <p><strong>DNS Status:</strong> ${escapeHTML(domain.dns_status || "UNKNOWN")}</p>
-                <p><strong>IP Addresses:</strong> ${escapeHTML((domain.ip_addresses || []).join(", ") || "None found")}</p>
+                <p><strong>IP Addresses:</strong>
+                ${escapeHTML((domain.ip_addresses || []).join(", ") || "None found")}</p>
+
                 <ul>
                     ${(domain.findings || []).map(item =>
                         `<li>${escapeHTML(item)}</li>`
@@ -1005,26 +1066,40 @@ async function runCorrelation() {
             `;
 
             if (domain.dns_status === "NOT_RESOLVED") {
-                recommendations.push("Record the DNS resolution failure and investigate using additional trusted sources.");
+                recommendations.push(
+                    "Record the DNS resolution failure and investigate using additional trusted sources."
+                );
             }
+
         });
 
+
         // DUPLICATE EVIDENCE
+
         (data.duplicate_evidence || []).forEach(item => {
+
             findingsHTML += `
-                <p>Evidence ${item.evidence_id} is a duplicate of Evidence ${item.duplicate_of}.</p>
+                <p>Evidence ${item.evidence_id}
+                is a duplicate of Evidence ${item.duplicate_of}.</p>
             `;
+
         });
 
         if (data.duplicate_evidence?.length) {
-            recommendations.push("Retain duplicate evidence records and document their shared SHA-256 hash.");
+            recommendations.push(
+                "Retain duplicate evidence records and document their shared SHA-256 hash."
+            );
         }
 
         if (recommendations.length === 0) {
-            recommendations.push("No specific follow-up recommendation was generated. Review the available evidence manually.");
+            recommendations.push(
+                "No specific follow-up recommendation was generated. Review the available evidence manually."
+            );
         }
 
+
         resultBox.innerHTML = `
+
             <div class="risk-summary">
 
                 <h3>Investigation Risk Summary</h3>
@@ -1041,6 +1116,7 @@ async function runCorrelation() {
                 </div>
 
                 <h3>Analysis Statistics</h3>
+
                 <p>Emails: ${risk.emails_evaluated ?? 0}</p>
                 <p>URLs: ${risk.urls_evaluated ?? 0}</p>
                 <p>Domains: ${risk.domains_evaluated ?? 0}</p>
@@ -1051,11 +1127,13 @@ async function runCorrelation() {
                 <hr>
 
                 <h3>Investigation Findings</h3>
+
                 ${findingsHTML || "<p>No detailed findings available.</p>"}
 
                 <hr>
 
                 <h3>Recommended Investigation Actions</h3>
+
                 <ol>
                     ${recommendations.map(item =>
                         `<li>${escapeHTML(item)}</li>`
@@ -1065,10 +1143,14 @@ async function runCorrelation() {
                 <hr>
 
                 <h3>Evidence Correlation</h3>
-                <p>Findings: ${data.correlation?.total_findings ?? 0}</p>
-                <p>Relationships: ${data.correlation?.total_relationships ?? 0}</p>
 
-                <p><strong>Assessment:</strong> ${escapeHTML(risk.assessment_method || "Not available")}</p>
+                <p>Findings: ${data.correlation?.total_findings ?? 0}</p>
+
+                <p>Relationships:
+                ${data.correlation?.total_relationships ?? 0}</p>
+
+                <p><strong>Assessment:</strong>
+                ${escapeHTML(risk.assessment_method || "Not available")}</p>
 
                 <p><small>${escapeHTML(risk.disclaimer || "")}</small></p>
 
@@ -1078,11 +1160,15 @@ async function runCorrelation() {
                 </details>
 
             </div>
+
         `;
 
     } catch (error) {
+
         showResult("correlationResult", error.message);
+
     }
+
 }
 
 
@@ -1092,8 +1178,7 @@ async function loadCustody() {
 
     try {
 
-        const id =
-            document.getElementById("custodyEvidenceId").value.trim();
+        const id = document.getElementById("custodyEvidenceId").value.trim();
 
         if (!id) {
             throw new Error("Enter an evidence ID.");
@@ -1188,30 +1273,252 @@ async function downloadReport() {
     }
 
 }
-// AUTHENTICATION
+
+
+// ========================================
+// ADMIN USER MANAGEMENT
+// ========================================
+
+
+// LOAD ALL USERS
+
+async function loadUsers() {
+
+    try {
+
+        showResult("adminResult", "Loading registered users...");
+
+        const response = await apiRequest("/auth/admin/users");
+
+        const users = await response.json();
+
+        const table = document.getElementById("usersTable");
+
+        const tbody = document.getElementById("usersTableBody");
+
+        tbody.innerHTML = "";
+
+        users.forEach(user => {
+
+            const row = document.createElement("tr");
+
+            const roleCell = document.createElement("td");
+            const roleSelect = document.createElement("select");
+
+            roleSelect.id = "role-" + user.id;
+
+            ["INVESTIGATOR", "ADMIN"].forEach(role => {
+
+                const option = document.createElement("option");
+
+                option.value = role;
+                option.textContent = role;
+                option.selected = user.role === role;
+
+                roleSelect.appendChild(option);
+
+            });
+
+            roleCell.appendChild(roleSelect);
+
+            const idCell = document.createElement("td");
+            idCell.textContent = user.id;
+
+            const usernameCell = document.createElement("td");
+            usernameCell.textContent = user.username;
+
+            const emailCell = document.createElement("td");
+            emailCell.textContent = user.email;
+
+            const statusCell = document.createElement("td");
+            statusCell.textContent = user.is_active ? "Active" : "Disabled";
+
+            statusCell.className = user.is_active
+                ? "active-status"
+                : "disabled-status";
+
+            const actionsCell = document.createElement("td");
+
+            const roleButton = document.createElement("button");
+            roleButton.textContent = "Save Role";
+            roleButton.addEventListener("click", () => updateUserRole(user.id));
+
+            const statusButton = document.createElement("button");
+            statusButton.className = "secondary";
+            statusButton.textContent = user.is_active ? "Disable" : "Activate";
+
+            statusButton.addEventListener("click", () =>
+                toggleUserStatus(user.id, !user.is_active)
+            );
+
+            actionsCell.appendChild(roleButton);
+            actionsCell.appendChild(statusButton);
+
+            row.appendChild(idCell);
+            row.appendChild(usernameCell);
+            row.appendChild(emailCell);
+            row.appendChild(roleCell);
+            row.appendChild(statusCell);
+            row.appendChild(actionsCell);
+
+            tbody.appendChild(row);
+
+        });
+
+        table.style.display = "table";
+
+        showResult(
+            "adminResult",
+            "Successfully loaded " + users.length + " registered users."
+        );
+
+    } catch (error) {
+
+        showResult("adminResult", error.message);
+
+    }
+
+}
+
+
+// UPDATE USER ROLE
+
+async function updateUserRole(userId) {
+
+    try {
+
+        const role = document.getElementById(
+            "role-" + userId
+        ).value;
+
+        const response = await apiRequest(
+            "/auth/admin/users/" + userId + "/role",
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    role: role
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        showResult("adminResult", data);
+
+        await loadUsers();
+
+    } catch (error) {
+
+        showResult("adminResult", error.message);
+
+    }
+
+}
+
+
+// ACTIVATE OR DISABLE USER
+
+async function toggleUserStatus(userId, newStatus) {
+
+    try {
+
+        const action = newStatus ? "activate" : "disable";
+
+        const confirmed = confirm(
+            "Are you sure you want to " + action + " this account?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        const response = await apiRequest(
+            "/auth/admin/users/" + userId + "/status",
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    is_active: newStatus
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        showResult("adminResult", data);
+
+        await loadUsers();
+
+    } catch (error) {
+
+        showResult("adminResult", error.message);
+
+    }
+
+}
+
+
+// ========================================
+// AUTHENTICATION AND ROLE MANAGEMENT
+// ========================================
+
+let currentUser = null;
+
 
 function showDashboard() {
+
     document.getElementById("loginPanel").style.display = "none";
+
     document.getElementById("dashboardContent").style.display = "block";
+
     document.getElementById("logoutButton").style.display = "inline-block";
+
 }
+
 
 function showLogin() {
+
     document.getElementById("loginPanel").style.display = "block";
+
     document.getElementById("dashboardContent").style.display = "none";
+
     document.getElementById("logoutButton").style.display = "none";
+
+    document.getElementById("adminPanel").style.display = "none";
+
+    document.getElementById("usersTable").style.display = "none";
+
+    currentUser = null;
+
 }
 
+
+// LOGIN
+
 async function login() {
+
     const username = document.getElementById("loginUsername").value.trim();
+
     const password = document.getElementById("loginPassword").value;
 
     if (!username || !password) {
-        showResult("loginResult", "Enter both username and password.");
+
+        showResult(
+            "loginResult",
+            "Enter both username and password."
+        );
+
         return;
+
     }
 
     try {
+
         const response = await fetch("/auth/login", {
             method: "POST",
             headers: {
@@ -1224,12 +1531,21 @@ async function login() {
         });
 
         if (!response.ok) {
-            throw new Error("Invalid username or password.");
+
+            const errorData = await response.json();
+
+            throw new Error(
+                errorData.detail || "Invalid username or password."
+            );
+
         }
 
         const data = await response.json();
 
-        sessionStorage.setItem("cybertrace_token", data.access_token);
+        sessionStorage.setItem(
+            "cybertrace_token",
+            data.access_token
+        );
 
         document.getElementById("loginPassword").value = "";
 
@@ -1238,43 +1554,98 @@ async function login() {
         await initializeDashboard();
 
     } catch (error) {
+
         sessionStorage.removeItem("cybertrace_token");
+
+        showLogin();
+
         showResult("loginResult", error.message);
+
     }
+
 }
+
+
+// LOGOUT
 
 function logout() {
+
     sessionStorage.removeItem("cybertrace_token");
+
     showLogin();
-    showResult("loginResult", "You have logged out successfully.");
+
+    showResult(
+        "loginResult",
+        "You have logged out successfully."
+    );
+
 }
 
+
+// CHECK EXISTING SESSION
+
 async function initializeAuth() {
+
     const token = sessionStorage.getItem("cybertrace_token");
 
     if (!token) {
+
         showLogin();
+
         return;
+
     }
 
     try {
-        await apiRequest("/auth/me");
+
         showDashboard();
+
         await initializeDashboard();
+
     } catch (error) {
+
         sessionStorage.removeItem("cybertrace_token");
+
         showLogin();
-        showResult("loginResult", "Session expired. Please log in again.");
+
+        showResult(
+            "loginResult",
+            "Session expired or authentication failed. Please log in again."
+        );
+
     }
+
 }
 
 
-// AUTOMATIC DASHBOARD INITIALIZATION
+// DASHBOARD INITIALIZATION
 
 async function initializeDashboard() {
 
     document.getElementById("systemStatus").textContent =
         "Connecting...";
+
+    // Get current user profile
+
+    const profileResponse = await apiRequest("/auth/me");
+
+    currentUser = await profileResponse.json();
+
+    // Display role information
+
+    if (currentUser.role === "ADMIN") {
+
+        document.getElementById("adminPanel").style.display = "block";
+
+        await loadUsers();
+
+    } else {
+
+        document.getElementById("adminPanel").style.display = "none";
+
+    }
+
+    // Load existing forensic dashboard
 
     await loadCase();
 
@@ -1291,6 +1662,7 @@ document.addEventListener(
     "DOMContentLoaded",
     initializeAuth
 );
+
 </script>
 
 </body>
