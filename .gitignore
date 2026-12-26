@@ -12,3 +12,5 @@ reports/
 .vscode/
 
 create_admin.py
+
+*.zip
